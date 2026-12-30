@@ -1,0 +1,216 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ensemble Learning and XGBoost</title><style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2340;--mute:#5d6485;--a:#4f46e5;--g:#0f9d6e;--r:#e0475b;--y:#f2a81d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:17px/1.6 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#312e81,#4f46e5,#0f9d6e);background-size:200% 200%;animation:sh 9s ease infinite;color:#fff;text-align:center;padding:46px 16px}
+@keyframes sh{50%{background-position:100% 100%}}header h1{margin:0;font-size:clamp(28px,6vw,46px)}
+nav{position:sticky;top:0;background:#fffffff2;display:flex;gap:4px;overflow-x:auto;padding:8px;z-index:5;box-shadow:0 2px 8px #0001}
+nav a{white-space:nowrap;text-decoration:none;color:var(--a);padding:4px 10px;font-size:14px;margin:auto}
+main{max-width:860px;margin:auto;padding:12px 16px}section{background:var(--card);border-radius:16px;padding:22px;margin:20px 0;box-shadow:0 4px 18px #1d234012}
+.js section{opacity:0;transform:translateY(28px);transition:.6s}.js section.on{opacity:1;transform:none}
+h2{margin-top:0;color:var(--a)}svg{width:100%;height:auto;display:block}
+button{background:var(--a);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer;margin:4px 4px 4px 0}
+.fact{background:#fff6dd;border-left:5px solid var(--y);padding:10px 14px;border-radius:8px;margin:14px 0}
+pre{background:#161a33;color:#e6e8ff;padding:14px;border-radius:10px;overflow-x:auto;font:13px/1.5 monospace}pre.o{background:#0c2b22;color:#8ff0c8}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #dde;padding:8px;text-align:left;vertical-align:top}
+.tree{display:inline-block;text-align:center;width:19%;font-size:14px;transition:.4s}.tree i{display:block;font-style:normal;font-size:34px}.tree b{display:block;font-size:14px;min-height:22px}.tree.go{transform:translateY(-12px) scale(1.15)}
+.bar{height:26px;border-radius:6px;background:var(--a);color:#fff;font-size:13px;padding-left:8px;width:0;transition:width 1.2s;white-space:nowrap;display:flex;align-items:center}
+label{display:block;font-size:14px;color:var(--mute)}input[type=range]{width:100%}.q button{background:#eef;color:var(--ink)}
+</style></head><body>
+<header><h1>Ensemble Learning &amp; XGBoost</h1><p>Many small brains beat one big guess. A beginner's animated guide.</p></header>
+<nav><a href="#idea">Idea</a><a href="#why">Causes</a><a href="#types">Types</a><a href="#bag">Bagging</a><a href="#boost">Boosting</a><a href="#xgb">XGBoost</a><a href="#real">Real life</a><a href="#code">Python</a><a href="#quiz">Quiz</a></nav>
+<main>
+<section id="idea"><h2>1. The big idea: ask the crowd</h2>
+<p><b>Ensemble learning</b> means training several models and combining their answers. Think of guessing the number of jelly beans in a jar: one friend may be far off, but the <b>average of many friends</b> is usually much closer.</p>
+<svg id="crowd" viewBox="0 0 600 130"><line x1="20" y1="80" x2="580" y2="80" stroke="#99a" stroke-width="2"/><line x1="300" y1="25" x2="300" y2="100" stroke="#0f9d6e" stroke-width="3" stroke-dasharray="5"/><text x="300" y="18" text-anchor="middle" fill="#0f9d6e">true answer: 500</text><g id="dots"></g><g id="avg" style="transition:transform 1s"><path d="M0 88 l-10 18 h20z" fill="#e0475b"/><text id="avgt" y="124" text-anchor="middle" fill="#e0475b"></text></g></svg>
+<button onclick="crowd()">Ask 40 new friends</button>
+<div class="fact"><b>Fun fact:</b> In 1906, about 800 people at an English fair guessed the weight of an ox. Francis Galton found the middle guess was 1,207 lb. The real weight was 1,198 lb, less than 1% away.</div>
+<p>This works best when the guesses are <b>independent</b>. If everyone copies the same friend, averaging does not help.</p></section>
+
+<section id="why"><h2>2. Causes: why does one model go wrong?</h2><div class="tw"><table>
+<tr><th>Cause</th><th>Like a student who...</th><th>Ensemble cure</th></tr>
+<tr><td><b>High variance</b> (overfitting)</td><td>memorises last year's paper</td><td>Bagging: average many students</td></tr>
+<tr><td><b>High bias</b> (underfitting)</td><td>only read the chapter titles</td><td>Boosting: keep fixing mistakes</td></tr>
+<tr><td><b>Model's own blind spot</b></td><td>is great at maths, weak at history</td><td>Voting / stacking: mix experts</td></tr>
+<tr><td><b>Noisy data</b></td><td>copied wrong notes</td><td>No full cure. Clean the data; boosting can chase noise</td></tr></table></div></section>
+
+<section id="types"><h2>3. Four ways to team up</h2><div class="tw"><table>
+<tr><th>Method</th><th>How it works</th><th>Everyday example</th></tr>
+<tr><td>Voting</td><td>Different models vote</td><td>Friends choosing a movie</td></tr>
+<tr><td>Bagging</td><td>Same model type, random samples, trained independently</td><td>Several doctors seeing different patient histories</td></tr>
+<tr><td>Boosting</td><td>Models trained one after another, each fixing errors</td><td>Revising only the questions you got wrong</td></tr>
+<tr><td>Stacking</td><td>A final model learns how to combine the others</td><td>A manager who knows whom to trust</td></tr></table></div></section>
+
+<section id="bag"><h2>4. Bagging and Random Forest</h2>
+<p>A <b>decision tree</b> is a game of yes/no questions. A <b>Random Forest</b> grows many trees, each on a random sample of rows and looking at random features, then lets them vote.</p>
+<p><b>Is this email spam?</b></p><div id="forest"></div><h3 id="verdict">Press the button</h3><button onclick="vote()">Let the trees vote</button>
+<div class="fact"><b>Fun fact:</b> The Xbox Kinect camera used random forests to work out which part of your body each pixel belonged to.</div></section>
+
+<section id="boost"><h2>5. Boosting: learn from mistakes</h2>
+<p>Suppose the real value is <b>100</b> and the first guess is <b>60</b>. Each new small tree predicts the <b>leftover error</b>, and we add half of it (learning rate 0.5).</p>
+<div class="tw"><table><tr><th>Step</th><th>Error before</th><th>Add</th><th>New guess</th></tr><tr><td>Start</td><td>-</td><td>-</td><td>60</td></tr><tr><td>Tree 1</td><td>40</td><td>+20</td><td>80</td></tr><tr><td>Tree 2</td><td>20</td><td>+10</td><td>90</td></tr><tr><td>Tree 3</td><td>10</td><td>+5</td><td>95</td></tr></table></div>
+<p>Watch it happen: dots are data, the green line is the model, red lines are mistakes.</p>
+<svg id="plot" viewBox="0 0 600 280"></svg>
+<p><b id="info"></b></p><button id="play" onclick="play()">&#9654; Play</button><button onclick="step()">+1 tree</button><button onclick="reset()">Reset</button>
+<label>Learning rate: <span id="lrv">0.3</span><input id="lr" type="range" min="0.05" max="1" step="0.05" value="0.3"></label>
+<p>A small learning rate takes careful baby steps and needs more trees. This demo is plain gradient boosting with one-question trees, and it shows training data only, so a shrinking error here does not prove the model works on new data.</p>
+<div class="fact"><b>Fun fact:</b> AdaBoost, an early famous boosting method by Freund and Schapire, won the G&ouml;del Prize in 2003.</div></section>
+
+<section id="xgb"><h2>6. XGBoost: boosting with a turbo</h2>
+<p><b>XGBoost</b> means <i>eXtreme Gradient Boosting</i>. It is a separate library that plugs into scikit-learn style code. ("XGBoost ensemble" = many boosted trees added together.)</p>
+<p style="text-align:center;font-size:20px">final answer = start + rate &times; tree&#8321; + rate &times; tree&#8322; + ...</p>
+<div class="tw"><table><tr><th>Superpower</th><th>Simple meaning</th></tr>
+<tr><td>Regularisation</td><td>A penalty for over-complicated trees</td></tr><tr><td>Second-order gradients</td><td>Uses the slope of the error and how fast the slope changes</td></tr><tr><td>Pruning</td><td>Cuts branches that do not help enough</td></tr><tr><td>Missing values</td><td>Learns which way to send blanks</td></tr><tr><td>Parallel split search</td><td>Uses many CPU cores inside each tree (trees are still built one by one)</td></tr></table></div>
+<p><b>Main knobs:</b> <code>n_estimators</code> (number of trees), <code>learning_rate</code> (step size), <code>max_depth</code> (questions per branch).</p>
+<div class="fact"><b>Fun fact:</b> Its creators reported that 17 of 29 winning solutions published on Kaggle's blog during 2015 used XGBoost.</div>
+<div class="fact"><b>Fun fact:</b> The $1 million Netflix Prize (2009) was won with a large blend of models. Netflix never put the full winning blend into production, partly because of the engineering effort.</div></section>
+
+<section id="real"><h2>7. Real-life uses</h2><div class="tw"><table><tr><th>Where</th><th>Question answered</th></tr>
+<tr><td>&#128179; Banking</td><td>Is this payment fraud?</td></tr><tr><td>&#127973; Healthcare</td><td>Is this patient at high risk?</td></tr><tr><td>&#128722; Shopping</td><td>Will this customer buy or leave?</td></tr><tr><td>&#128663; Delivery and rides</td><td>How many minutes until arrival?</td></tr><tr><td>&#127806; Farming</td><td>What crop yield should we expect?</td></tr></table></div>
+<p><b>Simulated live fraud checker</b> (output from code example D):</p><pre class="o" id="live"></pre><button onclick="live()">&#9654; Stream transactions</button></section>
+
+<section id="code"><h2>8. Python with scikit-learn</h2><pre>pip install scikit-learn xgboost</pre>
+<h3>A. One tree vs ensembles</h3><pre>from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier, AdaBoostClassifier, GradientBoostingClassifier
+from xgboost import XGBClassifier      # pip install xgboost
+
+# 569 real tumour samples: is it malignant or benign?
+X, y = load_breast_cancer(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y)
+
+models = {
+    &quot;One decision tree&quot;: DecisionTreeClassifier(random_state=42),
+    &quot;Random Forest&quot;:     RandomForestClassifier(n_estimators=200, random_state=42),
+    &quot;AdaBoost&quot;:          AdaBoostClassifier(n_estimators=200, random_state=42),
+    &quot;Gradient Boosting&quot;: GradientBoostingClassifier(random_state=42),
+    &quot;XGBoost&quot;:           XGBClassifier(n_estimators=200, learning_rate=0.1,
+                                       max_depth=3, random_state=42),
+}
+for name, model in models.items():
+    model.fit(X_train, y_train)
+    print(f&quot;{name:18s} {model.score(X_test, y_test):.1%}&quot;)</pre><pre class="o">One decision tree  92.3%
+Random Forest      95.8%
+AdaBoost           97.2%
+Gradient Boosting  95.8%
+XGBoost            96.5%</pre><div id="bars"></div>
+<p>All four ensembles beat the single tree on this test split.</p>
+<h3>B. Voting and stacking</h3><pre>from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import VotingClassifier, StackingClassifier, RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+
+X, y = load_breast_cancer(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y)
+
+lr  = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
+knn = make_pipeline(StandardScaler(), KNeighborsClassifier())
+
+# Voting: three different experts, majority wins
+voting = VotingClassifier([(&quot;lr&quot;, lr), (&quot;knn&quot;, knn),
+                           (&quot;tree&quot;, DecisionTreeClassifier(random_state=42))])
+# Stacking: a &quot;manager&quot; model learns whom to trust
+stacking = StackingClassifier(
+    [(&quot;knn&quot;, knn), (&quot;rf&quot;, RandomForestClassifier(random_state=42))],
+    final_estimator=LogisticRegression())
+
+for name, model in [(&quot;Voting&quot;, voting), (&quot;Stacking&quot;, stacking)]:
+    model.fit(X_train, y_train)
+    print(f&quot;{name:10s} {model.score(X_test, y_test):.1%}&quot;)</pre><pre class="o">Voting     97.9%
+Stacking   96.5%</pre>
+<p>Simple voting scored higher than XGBoost here. No method always wins, so compare them on your own data, ideally with cross-validation.</p>
+<h3>C. Predicting a number with XGBoost</h3><pre>from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_absolute_error
+from xgboost import XGBRegressor
+
+# Predict a number: how far diabetes progresses in one year
+X, y = load_diabetes(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42)
+
+model = XGBRegressor(n_estimators=100, learning_rate=0.05,
+                     max_depth=2, random_state=42)
+model.fit(X_train, y_train)
+
+error = mean_absolute_error(y_test, model.predict(X_test))
+lazy  = abs(y_test - y_train.mean()).mean()   # always guess the average
+print(f&quot;XGBoost average error: {error:.1f}&quot;)
+print(f&quot;Lazy-guess error:      {lazy:.1f}&quot;)</pre><pre class="o">XGBoost average error: 42.7
+Lazy-guess error:      65.5</pre>
+<h3>D. Real-time style prediction</h3><pre>import time
+import numpy as np
+from sklearn.datasets import make_classification
+from sklearn.model_selection import train_test_split
+from xgboost import XGBClassifier
+
+# SIMULATED bank transactions, about 3% are fraud
+X, y = make_classification(n_samples=5000, n_features=10, weights=[0.97],
+                           class_sep=1.5, random_state=7)
+X_train, X_live, y_train, y_live = train_test_split(
+    X, y, test_size=0.2, random_state=7, stratify=y)
+
+model = XGBClassifier(n_estimators=100, max_depth=3, random_state=7)
+model.fit(X_train, y_train)
+
+# &quot;Real time&quot;: transactions arrive one by one.
+# For the demo we pick 5 genuine and 3 fraud rows the model never saw.
+picks = np.r_[np.where(y_live == 0)[0][:5], np.where(y_live == 1)[0][:3]]
+np.random.default_rng(1).shuffle(picks)
+for i, j in enumerate(picks, start=1):
+    risk = model.predict_proba(X_live[j:j+1])[0, 1]
+    action = &quot;BLOCK&quot; if risk &gt; 0.5 else &quot;allow&quot;
+    truth = &quot;fraud&quot; if y_live[j] else &quot;genuine&quot;
+    print(f&quot;payment {i}: risk {risk:6.1%} -&gt; {action}  (really {truth})&quot;)
+    time.sleep(0.5)</pre><pre class="o">payment 1: risk 100.0% -&gt; BLOCK  (really fraud)
+payment 2: risk   0.0% -&gt; allow  (really genuine)
+payment 3: risk   0.1% -&gt; allow  (really genuine)
+payment 4: risk   0.0% -&gt; allow  (really genuine)
+payment 5: risk   0.0% -&gt; allow  (really genuine)
+payment 6: risk  42.1% -&gt; allow  (really fraud)
+payment 7: risk   0.0% -&gt; allow  (really genuine)
+payment 8: risk  93.9% -&gt; BLOCK  (really fraud)</pre>
+<p><small>Your numbers may differ slightly with other library versions. The medical example is for learning, not diagnosis.</small></p></section>
+
+<section id="quiz" class="q"><h2>9. Quick quiz</h2>
+<p>Which method trains models one after another?</p><button onclick="ans(this,0)">Bagging</button><button onclick="ans(this,1)">Boosting</button><button onclick="ans(this,0)">Voting</button>
+<p>Random Forest mainly reduces...</p><button onclick="ans(this,1)">Variance</button><button onclick="ans(this,0)">Data size</button>
+<p><b>One line to remember:</b> Bagging = many students study separately and vote. Boosting = one study group keeps fixing its mistakes.</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+document.body.classList.add('js');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');if(e.target.id=='code')bars()}}),{threshold:0,rootMargin:'0px 0px -40px'});
+document.querySelectorAll('section').forEach(s=>io.observe(s));
+function crowd(){let s=0,h='';for(let i=0;i<40;i++){const g=500+(Math.random()+Math.random()-1)*240;s+=g;h+=`<circle cx="${300+(g-500)*1.1}" cy="${45+Math.random()*30}" r="6" fill="#4f46e5" opacity=".7"><animate attributeName="r" from="0" to="6" dur="${.2+i*.03}s"/></circle>`}
+$('dots').innerHTML=h;const a=s/40;$('avg').style.transform=`translate(${300+(a-500)*1.1}px,0)`;$('avgt').textContent='average: '+a.toFixed(0)}
+crowd();
+$('forest').innerHTML=[1,2,3,4,5].map(i=>`<span class="tree"><i>&#127795;</i><b></b>Tree ${i}</span>`).join('');
+let voting=false;
+function vote(){if(voting)return;voting=true;const t=[...document.querySelectorAll('.tree')];let s=0;$('verdict').textContent='Voting...';t.forEach(x=>x.querySelector('b').textContent='');
+t.forEach((x,i)=>setTimeout(()=>{const v=Math.random()<.7;s+=v;x.classList.add('go');const b=x.querySelector('b');b.textContent=v?'SPAM':'OK';b.style.color=v?'#e0475b':'#0f9d6e';setTimeout(()=>x.classList.remove('go'),350);if(i==4){$('verdict').textContent=`${s} of 5 say spam, so: ${s>2?'SPAM':'NOT SPAM'}`;voting=false}},i*500))}
+const xs=[],ys=[];for(let i=0;i<30;i++){const x=i/29;xs.push(x);ys.push(50+30*Math.sin(x*6)+((i*37)%11-5)*1.5)}
+let pred,n,timer;const px=x=>25+x*550,py=y=>265-y*2.6;
+function draw(){const mse=ys.reduce((a,y,i)=>a+(y-pred[i])**2,0)/30;
+$('plot').innerHTML=xs.map((x,i)=>`<line x1="${px(x)}" x2="${px(x)}" y1="${py(ys[i])}" y2="${py(pred[i])}" stroke="#e0475b"/><circle cx="${px(x)}" cy="${py(ys[i])}" r="5" fill="#4f46e5"/>`).join('')+`<polyline fill="none" stroke="#0f9d6e" stroke-width="3" points="${xs.map((x,i)=>px(x)+','+py(pred[i])).join(' ')}"/>`;
+$('info').textContent=`Trees: ${n} | Average squared error: ${mse.toFixed(1)}`}
+function step(){if(n>=60)return stop();const res=ys.map((y,i)=>y-pred[i]),avg=a=>a.reduce((p,q)=>p+q,0)/a.length;let best;
+for(let k=1;k<30;k++){const l=avg(res.slice(0,k)),r=avg(res.slice(k)),e=res.reduce((a,v,i)=>a+(v-(i<k?l:r))**2,0);if(!best||e<best.e)best={k,l,r,e}}
+const lr=+$('lr').value;pred=pred.map((p,i)=>p+lr*(i<best.k?best.l:best.r));n++;draw()}
+function stop(){clearInterval(timer);timer=null;$('play').innerHTML='&#9654; Play'}
+function play(){if(timer)return stop();if(n>=60)reset();$('play').textContent='Pause';timer=setInterval(step,350)}
+function reset(){stop();n=0;const m=ys.reduce((a,b)=>a+b)/30;pred=ys.map(()=>m);draw()}
+$('lr').oninput=e=>{$('lrv').textContent=e.target.value;reset()};reset();
+const lines=["payment 1: risk 100.0% -> BLOCK  (really fraud)", "payment 2: risk   0.0% -> allow  (really genuine)", "payment 3: risk   0.1% -> allow  (really genuine)", "payment 4: risk   0.0% -> allow  (really genuine)", "payment 5: risk   0.0% -> allow  (really genuine)", "payment 6: risk  42.1% -> allow  (really fraud)", "payment 7: risk   0.0% -> allow  (really genuine)", "payment 8: risk  93.9% -> BLOCK  (really fraud)"];let lt;
+function live(){clearInterval(lt);let i=0;$('live').textContent='';lt=setInterval(()=>{$('live').textContent+=lines[i++]+'\n';if(i>=lines.length)clearInterval(lt)},500)}
+$('live').textContent='Press the button to start';
+let done=false;function bars(){if(done)return;done=true;$('bars').innerHTML=[["One decision tree", 92.3], ["Random Forest", 95.8], ["AdaBoost", 97.2], ["Gradient Boosting", 95.8], ["XGBoost", 96.5]].map(([n,v])=>`<div style="margin:6px 0"><div class="bar" data-w="${v}">${n}: ${v}%</div></div>`).join('');setTimeout(()=>document.querySelectorAll('.bar').forEach(b=>b.style.width=b.dataset.w+'%'),100)}
+function ans(b,ok){b.style.background=ok?'#bff0d9':'#ffd0d6';b.textContent=b.textContent.replace(/ [✓✗].*/,'')+(ok?' ✓ Correct':' ✗ Try again')}
+</script></body></html>
